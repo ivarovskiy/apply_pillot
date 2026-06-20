@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://applypilot:applypilot@localhost:5433/applypilot?schema=public
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdef
+      JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdef
+      S3_ENDPOINT: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: applypilot
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      # RESUME_PARSE_PROVIDER defaults to stub — CI never needs an OpenAI key.
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Start infrastructure (Postgres, Redis, MinIO + bucket)
+        run: docker compose up -d --wait
+
+      - name: Prisma generate
+        run: pnpm --filter @applypilot/prisma exec prisma generate
+
+      - name: Apply migrations
+        run: pnpm --filter @applypilot/prisma exec prisma migrate deploy
+
+      - name: Dependency boundaries
+        run: node scripts/check-boundaries.mjs
+
+      - name: Docker Compose config valid
+        run: docker compose config --quiet
+
+      - name: Lint
+        run: pnpm turbo run lint
+
+      - name: Typecheck
+        run: pnpm turbo run typecheck
+
+      - name: Unit tests
+        run: pnpm turbo run test
+
+      - name: Build
+        run: pnpm turbo run build
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Backend e2e (auth, profile, resume upload/parse)
+        run: pnpm --filter backend test:e2e

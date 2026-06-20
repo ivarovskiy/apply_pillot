@@ -1,0 +1,493 @@
+// ApplyPilot — Prisma schema
+// Stage 0: minimal User model only. The full approved Phase 1 schema is
+// added incrementally in Stage 1 (Profile, Resume, Vacancy, MatchResult,
+// GeneratedDocument, DocumentVersion, Application, Job, AiCache, Quarantine).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  refreshTokens      RefreshToken[]
+  profile            Profile?
+  resumes            Resume[]
+  userVacancies      UserVacancy[]
+  matchResults       MatchResult[]
+  generatedDocuments GeneratedDocument[]
+  userClaims         UserClaim[]
+  applications       Application[]
+  applicationEvents  ApplicationEvent[]
+}
+
+enum VacancySourceType {
+  PASTE
+  URL
+}
+
+enum UserVacancyState {
+  SAVED
+  INTERESTED
+  HIDDEN
+  ARCHIVED
+}
+
+model Vacancy {
+  id              String            @id @default(uuid()) @db.Uuid
+  sourceType      VacancySourceType
+  sourceHash      String            @unique
+  url             String?
+  title           String?
+  company         String?
+  location        String?
+  descriptionText String
+  normalized      Json?
+  sourceSnapshot  Json?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  userVacancies      UserVacancy[]
+  matchResults       MatchResult[]
+  generatedDocuments GeneratedDocument[]
+  userClaims         UserClaim[]
+  applications       Application[]
+}
+
+model UserVacancy {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  vacancyId String           @db.Uuid
+  state     UserVacancyState @default(SAVED)
+  notes     String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vacancyId])
+  @@index([userId])
+  @@index([vacancyId])
+  @@index([state])
+  @@index([createdAt])
+}
+
+enum ResumeStatus {
+  UPLOAD_PENDING
+  UPLOADED
+  PARSING
+  PARSED
+  PARSE_FAILED
+}
+
+enum JobType {
+  PARSE_RESUME
+  IMPORT_VACANCY
+  EXTRACT_REQUIREMENTS
+  ANALYZE_MATCH
+  GENERATE_RESUME
+  GENERATE_COVER_LETTER
+  VERIFY_DOCUMENT
+  RENDER_DOCUMENT
+}
+
+enum JobStatus {
+  QUEUED
+  ACTIVE
+  COMPLETED
+  FAILED
+  RETRYING
+  DEAD_LETTER
+}
+
+model Job {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String?   @db.Uuid
+  type           JobType
+  queue          String
+  status         JobStatus @default(QUEUED)
+  payload        Json
+  result         Json?
+  error          String?
+  attempts       Int       @default(0)
+  idempotencyKey String?   @unique
+  parentJobId    String?   @db.Uuid
+  priority       Int?
+  availableAt    DateTime?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([queue, status])
+  @@index([parentJobId])
+  @@index([createdAt])
+}
+
+model Resume {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @db.Uuid
+  originalName  String
+  contentType   String
+  sizeBytes     Int
+  contentHash   String?
+  storageKey    String       @unique
+  status        ResumeStatus @default(UPLOAD_PENDING)
+  parsedContent Json?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  deletedAt     DateTime?
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchResults MatchResult[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model MatchResult {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  vacancyId      String   @db.Uuid
+  resumeId       String?  @db.Uuid
+  score          Int
+  scoringVersion String
+  inputHash      String   @unique
+  analysis       Json
+  isDegraded     Boolean  @default(false)
+  degradedReason String?
+  embeddingModel String   @default("none")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy Vacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  resume  Resume? @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+
+  generatedDocuments GeneratedDocument[]
+  userClaims         UserClaim[]
+
+  @@index([userId])
+  @@index([vacancyId])
+  @@index([resumeId])
+  @@index([score])
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([userId, scoringVersion, createdAt])
+  @@index([isDegraded])
+  @@index([deletedAt])
+}
+
+enum DocumentType {
+  RESUME
+  COVER_LETTER
+}
+
+enum DocumentVersionStatus {
+  GENERATED
+  VERIFYING
+  DRAFT
+  APPROVED
+  NEEDS_REVIEW
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum ClaimProvenance {
+  VERIFIED
+  USER_PROVIDED
+  USER_PROVIDED_UNVERIFIED
+  INFERRED_FROM_VERIFIED
+  LEARNING_TARGET
+  PORTFOLIO_SUGGESTION
+  ASPIRATIONAL_ONLY
+}
+
+enum ClaimSource {
+  RESUME_EXTRACTION
+  PROFILE
+  USER_INPUT
+  GENERATOR
+}
+
+enum DocumentGenerationMode {
+  STRICT_VERIFIED
+  AGGRESSIVE_GROUNDED
+  USER_CONTROLLED_UNVERIFIED
+  ASPIRATIONAL_DRAFT
+}
+
+model GeneratedDocument {
+  id                String                 @id @default(uuid()) @db.Uuid
+  userId            String                 @db.Uuid
+  type              DocumentType
+  vacancyId         String?                @db.Uuid
+  matchResultId     String?                @db.Uuid
+  generationMode    DocumentGenerationMode
+  // Scalar pointers (not relations) to avoid a cyclic FK with DocumentVersion.
+  currentVersionId  String?                @db.Uuid
+  approvedVersionId String?                @db.Uuid
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  deletedAt         DateTime?
+
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy     Vacancy?          @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
+  matchResult MatchResult?      @relation(fields: [matchResultId], references: [id], onDelete: SetNull)
+  versions    DocumentVersion[]
+
+  @@index([userId])
+  @@index([vacancyId])
+  @@index([matchResultId])
+  @@index([currentVersionId])
+  @@index([approvedVersionId])
+  @@index([userId, createdAt])
+}
+
+model DocumentVersion {
+  id                   String                @id @default(uuid()) @db.Uuid
+  seriesId             String                @db.Uuid
+  type                 DocumentType
+  version              Int
+  status               DocumentVersionStatus
+  verificationStatus   VerificationStatus
+  content              Json
+  contentHash          String
+  sourceSnapshot       Json
+  snapshotHash         String
+  unverifiedClaimCount Int                   @default(0)
+  unverifiedClaims     Json?
+  templateKey          String
+  templateVersion      String
+  renderParams         Json?
+  fileKey              String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  series GeneratedDocument @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+
+  applicationsAsResume      Application[] @relation("ApplicationResumeVersion")
+  applicationsAsCoverLetter Application[] @relation("ApplicationCoverLetterVersion")
+
+  @@unique([seriesId, version])
+  @@index([seriesId])
+  @@index([status])
+  @@index([verificationStatus])
+  @@index([contentHash])
+  @@index([snapshotHash])
+  @@index([createdAt])
+}
+
+model UserClaim {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  text            String
+  provenance      ClaimProvenance
+  source          ClaimSource
+  evidenceFactIds String[]
+  requirementId   String?
+  vacancyId       String?         @db.Uuid
+  matchResultId   String?         @db.Uuid
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  deletedAt       DateTime?
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy     Vacancy?     @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
+  matchResult MatchResult? @relation(fields: [matchResultId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([vacancyId])
+  @@index([matchResultId])
+  @@index([provenance])
+  @@index([source])
+  @@index([userId, createdAt])
+}
+
+enum ApplicationStatus {
+  DRAFT
+  READY
+  SUBMITTED
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum ApplicationEventType {
+  CREATED
+  DOCUMENTS_LINKED
+  STATUS_CHANGED
+  SUBMITTED
+  NOTE_ADDED
+  WITHDRAWN
+}
+
+model Application {
+  id                   String            @id @default(uuid()) @db.Uuid
+  userId               String            @db.Uuid
+  vacancyId            String            @db.Uuid
+  resumeVersionId      String?           @db.Uuid
+  coverLetterVersionId String?           @db.Uuid
+  currentStatus        ApplicationStatus @default(DRAFT)
+  appliedAt            DateTime?
+  externalRef          Json?
+  submissionSnapshot   Json?
+  notes                String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  deletedAt            DateTime?
+
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vacancy            Vacancy            @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  resumeVersion      DocumentVersion?   @relation("ApplicationResumeVersion", fields: [resumeVersionId], references: [id], onDelete: SetNull)
+  coverLetterVersion DocumentVersion?   @relation("ApplicationCoverLetterVersion", fields: [coverLetterVersionId], references: [id], onDelete: SetNull)
+  events             ApplicationEvent[]
+
+  @@index([userId])
+  @@index([vacancyId])
+  @@index([currentStatus])
+  @@index([appliedAt])
+  @@index([createdAt])
+  @@index([userId, currentStatus])
+  @@index([userId, createdAt])
+  @@index([resumeVersionId])
+  @@index([coverLetterVersionId])
+}
+
+model ApplicationEvent {
+  id            String               @id @default(uuid()) @db.Uuid
+  applicationId String               @db.Uuid
+  userId        String               @db.Uuid
+  type          ApplicationEventType
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus?
+  note          String?
+  metadata      Json?
+  occurredAt    DateTime             @default(now())
+  createdAt     DateTime             @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@index([userId])
+  @@index([type])
+  @@index([occurredAt])
+  @@index([applicationId, occurredAt])
+}
+
+model Profile {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @unique @db.Uuid
+  headline  String?
+  summary   String?
+  location  String?
+  links     Json?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills         ProfileSkill[]
+  experiences    ProfileExperience[]
+  educations     ProfileEducation[]
+  certifications ProfileCertification[]
+}
+
+model ProfileSkill {
+  id        String   @id @default(uuid()) @db.Uuid
+  profileId String   @db.Uuid
+  name      String
+  level     String?
+  category  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@index([name])
+}
+
+model ProfileExperience {
+  id        String    @id @default(uuid()) @db.Uuid
+  profileId String    @db.Uuid
+  company   String
+  title     String
+  startDate DateTime
+  endDate   DateTime?
+  bullets   String[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model ProfileEducation {
+  id          String    @id @default(uuid()) @db.Uuid
+  profileId   String    @db.Uuid
+  institution String
+  degree      String?
+  field       String?
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model ProfileCertification {
+  id        String    @id @default(uuid()) @db.Uuid
+  profileId String    @db.Uuid
+  name      String
+  issuer    String?
+  issuedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  tokenHash         String    @unique
+  familyId          String    @db.Uuid
+  revokedAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+  replacedByTokenId String?   @db.Uuid
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}

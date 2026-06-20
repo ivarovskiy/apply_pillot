@@ -1,0 +1,28 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["tsconfig.base.json"],
+  "tasks": {
+    "db:generate": {
+      "inputs": ["prisma/schema.prisma", "prisma/migrations/**"]
+    },
+    "build": {
+      "dependsOn": ["^build", "@applypilot/prisma#db:generate"],
+      "outputs": ["dist/**", "build/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "@applypilot/prisma#db:generate"]
+    },
+    "lint": {},
+    "test": {
+      "dependsOn": ["^build", "@applypilot/prisma#db:generate"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}
