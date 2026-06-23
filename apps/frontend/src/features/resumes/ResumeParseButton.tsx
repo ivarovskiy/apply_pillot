@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ResumeDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
 type Phase = 'idle' | 'queued' | 'parsing' | 'error';
@@ -92,9 +93,9 @@ export function ResumeParseButton({
 
   return (
     <div>
-      <button type="button" onClick={onParse} disabled={busy}>
+      <Button variant="secondary" onClick={onParse} loading={busy}>
         {label}
-      </button>
+      </Button>
       {phase === 'queued' && <span role="status">{t('resumes.queued')}</span>}
       {phase === 'parsing' && <span role="status">{t('resumes.parsing')}</span>}
       {error && <p role="alert">{error}</p>}

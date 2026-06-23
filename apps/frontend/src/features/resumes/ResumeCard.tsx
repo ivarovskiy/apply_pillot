@@ -1,5 +1,5 @@
 import type { ResumeDto } from '@applypilot/shared-types';
-import { ConfirmButton, StatusBadge } from '../../components/ui';
+import { ConfirmAction, StatusBadge } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { ParsedResumeSummary } from './ParsedResumeSummary';
@@ -35,15 +35,18 @@ export function ResumeCard({
         </dl>
         <div className="card-actions">
           <ResumeParseButton resume={resume} onChange={onChange} pollIntervalMs={pollIntervalMs} />
-          <ConfirmButton
-            confirm={t('confirm.archiveResume')}
+          <ConfirmAction
+            variant="ghost"
+            message={t('confirm.archiveResume')}
+            confirmLabel={t('confirm.confirmArchive')}
+            successToast={t('toast.archived')}
             onConfirm={async () => {
               await api.archiveResume(resume.id);
               await onChange();
             }}
           >
             {t('common.archive')}
-          </ConfirmButton>
+          </ConfirmAction>
         </div>
         {resume.parsedContent && <ParsedResumeSummary parsed={resume.parsedContent} />}
       </article>

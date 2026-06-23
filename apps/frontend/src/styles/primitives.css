@@ -1,0 +1,173 @@
+/* ============================================================
+   Primitive components (Stage 8M.1 foundation)
+   Styles for the new Button / Field / Skeleton / ErrorState /
+   Dialog / Toast primitives. Loaded after styles.css.
+   ============================================================ */
+
+/* ---- Button ---- */
+/* `.btn` primary inherits the global button styling. Variants below. */
+.btn.secondary {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: transparent;
+}
+.btn.secondary:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+.btn.btn-sm {
+  padding: 0.32rem 0.65rem;
+  font-size: var(--text-sm);
+}
+.btn.is-loading {
+  cursor: progress;
+}
+
+/* ---- Field extras ---- */
+.field-hint {
+  margin: 0 0 0.3rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.field-required {
+  color: var(--danger-fg);
+}
+
+/* ---- Skeleton / loading state ---- */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.25rem 0;
+}
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%;
+  border-radius: var(--radius-sm);
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* ---- Error state ---- */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  border: 1px solid var(--danger-bd);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius);
+}
+.error-state-message {
+  margin: 0;
+}
+
+/* ---- Dialog ---- */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(10, 14, 24, 0.5);
+}
+.dialog {
+  width: 100%;
+  max-width: 28rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.4rem 1.5rem;
+  outline: none;
+}
+.dialog-title {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-lg);
+}
+.dialog-body {
+  color: var(--text);
+}
+.dialog-body p {
+  margin: 0;
+  color: var(--muted);
+}
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* ---- Toast ---- */
+.toast-region {
+  position: fixed;
+  z-index: var(--z-toast);
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+}
+.toast {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  padding: 0.7rem 0.9rem;
+  font-size: var(--text-sm);
+  animation: toast-in var(--duration) var(--ease);
+}
+.toast-info {
+  border-left-color: var(--info-fg);
+}
+.toast-ok {
+  border-left-color: var(--ok-fg);
+}
+.toast-danger {
+  border-left-color: var(--danger-fg);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Skip link ---- */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: var(--z-toast);
+  padding: 0.5rem 0.85rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  transition: top var(--duration) var(--ease);
+}
+.skip-link:focus {
+  top: 0.5rem;
+  text-decoration: none;
+}

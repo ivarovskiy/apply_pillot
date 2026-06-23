@@ -7,6 +7,7 @@ import {
 } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Select, Textarea } from '../../components/ui';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
@@ -101,23 +102,20 @@ export function UserClaimsPanel({
                   ? t('documents.claims.userUnverified')
                   : enumLabel(t, 'provenance', claim.provenance)}
               </em>{' '}
-              <button type="button" className="ghost" onClick={() => onDelete(claim.id)}>
+              <Button variant="ghost" size="sm" onClick={() => onDelete(claim.id)}>
                 {t('documents.claims.delete')}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       )}
 
       <form onSubmit={onCreate} noValidate>
-        <div>
-          <label htmlFor="claim-text">{t('documents.claims.text')}</label>
-          <textarea id="claim-text" value={text} onChange={(e) => setText(e.target.value)} />
-          {fieldError && <p>{fieldError}</p>}
-        </div>
-        <div>
-          <label htmlFor="claim-provenance">{t('documents.claims.provenance')}</label>
-          <select
+        <Field id="claim-text" label={t('documents.claims.text')} error={fieldError ?? undefined}>
+          <Textarea id="claim-text" value={text} onChange={(e) => setText(e.target.value)} />
+        </Field>
+        <Field id="claim-provenance" label={t('documents.claims.provenance')}>
+          <Select
             id="claim-provenance"
             value={provenance}
             onChange={(e) => setProvenance(e.target.value as Provenance)}
@@ -126,11 +124,10 @@ export function UserClaimsPanel({
             <option value="USER_PROVIDED_UNVERIFIED">
               {enumLabel(t, 'provenance', 'USER_PROVIDED_UNVERIFIED')}
             </option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="claim-vacancy">{t('documents.claims.assocVacancy')}</label>
-          <select
+          </Select>
+        </Field>
+        <Field id="claim-vacancy" label={t('documents.claims.assocVacancy')}>
+          <Select
             id="claim-vacancy"
             value={vacancyId}
             onChange={(e) => setVacancyId(e.target.value)}
@@ -141,11 +138,10 @@ export function UserClaimsPanel({
                 {v.title ?? t('documents.generate.untitled')}
               </option>
             ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="claim-match">{t('documents.claims.assocMatch')}</label>
-          <select
+          </Select>
+        </Field>
+        <Field id="claim-match" label={t('documents.claims.assocMatch')}>
+          <Select
             id="claim-match"
             value={matchResultId}
             onChange={(e) => setMatchResultId(e.target.value)}
@@ -156,11 +152,11 @@ export function UserClaimsPanel({
                 {t('documents.claims.scoreOption', { score: m.score })}
               </option>
             ))}
-          </select>
-        </div>
-        <button type="submit" disabled={saving}>
+          </Select>
+        </Field>
+        <Button type="submit" loading={saving}>
           {saving ? t('documents.claims.adding') : t('documents.claims.add')}
-        </button>
+        </Button>
       </form>
     </section>
   );

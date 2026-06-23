@@ -1,5 +1,5 @@
 import type { DocumentDto } from '@applypilot/shared-types';
-import { ConfirmButton, CtaLink, EmptyState } from '../../components/ui';
+import { Button, ConfirmAction, CtaLink, EmptyState } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
@@ -36,15 +36,18 @@ export function DocumentList({
                   mode: enumLabel(t, 'generationMode', doc.generationMode),
                 })}
               </h4>
-              <ConfirmButton
-                confirm={t('confirm.archiveDocument')}
+              <ConfirmAction
+                variant="ghost"
+                message={t('confirm.archiveDocument')}
+                confirmLabel={t('confirm.confirmArchive')}
+                successToast={t('toast.documentArchived')}
                 onConfirm={async () => {
                   await api.archiveDocument(doc.id);
                   await onChanged?.();
                 }}
               >
                 {t('common.archive')}
-              </ConfirmButton>
+              </ConfirmAction>
             </div>
             <ul className="version-list">
               {doc.versions.map((v) => (
@@ -54,9 +57,9 @@ export function DocumentList({
                     status: enumLabel(t, 'versionStatus', v.status),
                     verification: enumLabel(t, 'verificationStatus', v.verificationStatus),
                   })}{' '}
-                  <button type="button" onClick={() => onSelectVersion(v.id)}>
+                  <Button variant="secondary" size="sm" onClick={() => onSelectVersion(v.id)}>
                     {t('common.view')}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

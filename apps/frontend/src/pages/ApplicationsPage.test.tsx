@@ -211,7 +211,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('ApplicationsPage', () => {
   it('redirects unauthenticated users away from /app/applications', async () => {
     renderApp(makeFakeApi(), '/app/applications', false);
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('marks the Applications nav link active on /app/applications', async () => {
@@ -221,6 +221,16 @@ describe('ApplicationsPage', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('renders a single page h1 distinct from the list section heading', async () => {
+    renderPage(readyApi());
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Applications' }),
+    ).toBeInTheDocument();
+    // The list section heading is distinct (no duplicate "Applications" heading).
+    expect(screen.getByRole('heading', { name: 'Tracked applications' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { name: 'Applications' })).toHaveLength(1);
   });
 
   it('loads vacancies, documents and applications', async () => {
@@ -366,6 +376,16 @@ describe('ApplicationsPage', () => {
     expect(
       await screen.findByText('Linked documents must be approved before submitting.'),
     ).toBeInTheDocument();
+  });
+
+  it('archives an application after confirming in the dialog', async () => {
+    const listApplications = vi.fn().mockResolvedValueOnce([application]).mockResolvedValue([]);
+    const api = readyApi({ listApplications });
+    renderPage(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Confirm archive' }));
+    await waitFor(() => expect(api.archiveApplication).toHaveBeenCalledWith('a1'));
   });
 
   it('shows an ApiError when loading a non-owned application', async () => {

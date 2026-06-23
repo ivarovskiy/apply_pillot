@@ -4,7 +4,16 @@ import {
   ApplicationStatus as ApplicationStatusEnum,
   type VacancyDto,
 } from '@applypilot/shared-types';
-import { ConfirmButton, CtaLink, EmptyState, StatusBadge } from '../../components/ui';
+import {
+  Button,
+  ConfirmDialog,
+  CtaLink,
+  EmptyState,
+  Field,
+  Select,
+  StatusBadge,
+  useToast,
+} from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
@@ -24,17 +33,31 @@ export function ApplicationList({
 }) {
   const { t } = useI18n();
   const { api } = useAuth();
+  const { notify } = useToast();
   const [statusFilter, setStatusFilter] = useState('');
+  const [pendingArchive, setPendingArchive] = useState<ApplicationDto | null>(null);
   const filtered = statusFilter
     ? applications.filter((a) => a.currentStatus === statusFilter)
     : applications;
 
+  async function confirmArchive() {
+    const app = pendingArchive;
+    setPendingArchive(null);
+    if (!app) return;
+    try {
+      await api.archiveApplication(app.id);
+      notify(t('toast.applicationArchived'), 'ok');
+      await onChanged?.();
+    } catch {
+      notify(t('toast.failed'), 'danger');
+    }
+  }
+
   return (
     <section aria-labelledby="list-heading">
       <h3 id="list-heading">{t('applications.list.title')}</h3>
-      <div>
-        <label htmlFor="status-filter">{t('applications.filter')}</label>
-        <select
+      <Field id="status-filter" label={t('applications.filter')}>
+        <Select
           id="status-filter"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
@@ -45,8 +68,8 @@ export function ApplicationList({
               {enumLabel(t, 'applicationStatus', s)}
             </option>
           ))}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
       {filtered.length === 0 ? (
         <EmptyState title={t('empty.applications')}>
@@ -78,18 +101,12 @@ export function ApplicationList({
                   <td>{new Date(app.createdAt).toLocaleDateString()}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => onSelect(app.id)}>
+                      <Button variant="secondary" size="sm" onClick={() => onSelect(app.id)}>
                         {t('common.view')}
-                      </button>
-                      <ConfirmButton
-                        confirm={t('confirm.archiveApplication')}
-                        onConfirm={async () => {
-                          await api.archiveApplication(app.id);
-                          await onChanged?.();
-                        }}
-                      >
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setPendingArchive(app)}>
                         {t('common.archive')}
-                      </ConfirmButton>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -98,6 +115,15 @@ export function ApplicationList({
           </tbody>
         </table>
       )}
+
+      <ConfirmDialog
+        open={pendingArchive !== null}
+        title={t('confirm.title')}
+        message={t('confirm.archiveApplication')}
+        confirmLabel={t('confirm.confirmArchive')}
+        onConfirm={confirmArchive}
+        onCancel={() => setPendingArchive(null)}
+      />
     </section>
   );
 }

@@ -3,7 +3,7 @@ import type { MatchResultDto, ResumeDto, VacancyDto } from '@applypilot/shared-t
 import { ApiClientError } from '../lib/api-client';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n/I18nProvider';
-import { ErrorBanner, LoadingBlock, WorkspaceHeader } from '../components/ui';
+import { ErrorState, LoadingState, WorkspaceHeader } from '../components/ui';
 import { MatchHistoryList } from '../features/matches/MatchHistoryList';
 import { MatchRecommendations } from '../features/matches/MatchRecommendations';
 import { MatchResultPanel } from '../features/matches/MatchResultPanel';
@@ -38,10 +38,10 @@ export function MatchesPage({ pollIntervalMs }: { pollIntervalMs?: number }) {
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof ApiClientError ? error.message : 'Failed to load match data',
+        message: error instanceof ApiClientError ? error.message : t('error.loadFailed'),
       });
     }
-  }, [api]);
+  }, [api, t]);
 
   const refreshMatches = useCallback(async () => {
     const matches = await api.listMatches();
@@ -54,8 +54,9 @@ export function MatchesPage({ pollIntervalMs }: { pollIntervalMs?: number }) {
     void load();
   }, [load]);
 
-  if (state.status === 'loading') return <LoadingBlock label={t('overview.loading')} />;
-  if (state.status === 'error') return <ErrorBanner message={state.message} />;
+  if (state.status === 'loading') return <LoadingState lines={4} label={t('overview.loading')} />;
+  if (state.status === 'error')
+    return <ErrorState message={state.message} onRetry={() => void load()} />;
 
   const { resumes, vacancies, matches } = state.data;
 

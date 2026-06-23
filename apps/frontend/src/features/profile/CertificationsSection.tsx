@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddCertificationSchema, type CertificationDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
-import { ConfirmButton } from '../../components/ui';
+import { Button, ConfirmAction, Field, Input } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors, toDateInput, trimmedOrUndefined } from './profile-utils';
 
@@ -60,16 +60,18 @@ export function CertificationsSection({
         <ul className="entry-list">
           {certifications.map((cert) => (
             <li key={cert.id} className="entry-card">
-              <ConfirmButton
-                className="ghost danger entry-remove"
-                confirm={t('confirm.deleteCertification')}
+              <ConfirmAction
+                variant="ghost"
+                className="danger entry-remove"
+                message={t('confirm.deleteCertification')}
+                successToast={t('toast.removed')}
                 onConfirm={async () => {
                   await api.deleteProfileCertification(cert.id);
                   await onAdded();
                 }}
               >
                 {t('common.delete')}
-              </ConfirmButton>
+              </ConfirmAction>
               <h5>{cert.name}</h5>
               {(cert.issuer || cert.issuedAt) && (
                 <p>
@@ -84,27 +86,23 @@ export function CertificationsSection({
       )}
       <form onSubmit={onSubmit} noValidate className="inline-form">
         {formError && <p role="alert">{formError}</p>}
-        <div>
-          <label htmlFor="cert-name">{t('profile.certifications.name')}</label>
-          <input id="cert-name" value={name} onChange={(e) => setName(e.target.value)} />
-          {errors.name && <p>{errors.name}</p>}
-        </div>
-        <div>
-          <label htmlFor="cert-issuer">{t('profile.certifications.issuer')}</label>
-          <input id="cert-issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="cert-issued">{t('profile.certifications.issued')}</label>
-          <input
+        <Field id="cert-name" label={t('profile.certifications.name')} error={errors.name}>
+          <Input id="cert-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field id="cert-issuer" label={t('profile.certifications.issuer')}>
+          <Input id="cert-issuer" value={issuer} onChange={(e) => setIssuer(e.target.value)} />
+        </Field>
+        <Field id="cert-issued" label={t('profile.certifications.issued')}>
+          <Input
             id="cert-issued"
             type="date"
             value={issuedAt}
             onChange={(e) => setIssuedAt(e.target.value)}
           />
-        </div>
-        <button type="submit" disabled={saving}>
+        </Field>
+        <Button type="submit" loading={saving}>
           {saving ? t('profile.adding') : t('profile.certifications.add')}
-        </button>
+        </Button>
       </form>
     </section>
   );

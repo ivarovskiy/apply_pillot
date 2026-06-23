@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ImportVacancySchema } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Input, Textarea } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors } from './vacancy-utils';
 
@@ -79,28 +80,28 @@ export function VacancyImportForm({ onImported }: { onImported: () => void | Pro
         {success && <p role="status">{success}</p>}
 
         {mode === 'paste' ? (
-          <div>
-            <label htmlFor="vacancy-text">{t('vacancies.import.textLabel')}</label>
-            <textarea
+          <Field id="vacancy-text" label={t('vacancies.import.textLabel')} error={errors.raw}>
+            <Textarea
               id="vacancy-text"
               value={raw}
               onChange={(e) => setRaw(e.target.value)}
               rows={8}
             />
-            {errors.raw && <p>{errors.raw}</p>}
-          </div>
+          </Field>
         ) : (
-          <div>
-            <label htmlFor="vacancy-url">{t('vacancies.import.urlLabel')}</label>
-            <input id="vacancy-url" value={url} onChange={(e) => setUrl(e.target.value)} />
-            {errors.url && <p>{errors.url}</p>}
-            <p className="muted-note">{t('vacancies.import.urlNote')}</p>
-          </div>
+          <Field
+            id="vacancy-url"
+            label={t('vacancies.import.urlLabel')}
+            hint={t('vacancies.import.urlNote')}
+            error={errors.url}
+          >
+            <Input id="vacancy-url" value={url} onChange={(e) => setUrl(e.target.value)} />
+          </Field>
         )}
 
-        <button type="submit" disabled={saving}>
+        <Button type="submit" loading={saving}>
           {saving ? t('vacancies.import.importing') : t('vacancies.import.submit')}
-        </button>
+        </Button>
       </form>
     </section>
   );

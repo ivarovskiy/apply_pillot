@@ -14,7 +14,7 @@ export function WorkspaceHeader({
   return (
     <header className="workspace-header">
       <div>
-        <h2 id={id}>{title}</h2>
+        <h1 id={id}>{title}</h1>
         {subtitle && <p className="workspace-subtitle">{subtitle}</p>}
       </div>
       {actions && <div className="workspace-actions">{actions}</div>}

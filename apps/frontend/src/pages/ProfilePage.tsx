@@ -3,7 +3,7 @@ import type { ProfileDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../lib/api-client';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n/I18nProvider';
-import { Callout, ErrorBanner, LoadingBlock, WorkspaceHeader } from '../components/ui';
+import { Callout, ErrorState, LoadingState, WorkspaceHeader } from '../components/ui';
 import { CertificationsSection } from '../features/profile/CertificationsSection';
 import { EducationSection } from '../features/profile/EducationSection';
 import { ExperienceSection } from '../features/profile/ExperienceSection';
@@ -27,17 +27,18 @@ export function ProfilePage() {
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof ApiClientError ? error.message : 'Failed to load profile',
+        message: error instanceof ApiClientError ? error.message : t('error.loadFailed'),
       });
     }
-  }, [api]);
+  }, [api, t]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  if (state.status === 'loading') return <LoadingBlock label={t('overview.loading')} />;
-  if (state.status === 'error') return <ErrorBanner message={state.message} />;
+  if (state.status === 'loading') return <LoadingState lines={5} label={t('overview.loading')} />;
+  if (state.status === 'error')
+    return <ErrorState message={state.message} onRetry={() => void load()} />;
 
   const { profile } = state;
   const complete = Boolean(

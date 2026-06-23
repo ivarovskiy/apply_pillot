@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { VacancyDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
 type Phase = 'idle' | 'queued' | 'extracting' | 'error';
@@ -92,9 +93,9 @@ export function VacancyExtractButton({
   const busy = phase === 'queued' || phase === 'extracting';
   return (
     <div>
-      <button type="button" onClick={onExtract} disabled={busy}>
+      <Button variant="secondary" onClick={onExtract} loading={busy}>
         {busy ? t('vacancies.extract.extracting') : t('vacancies.extract')}
-      </button>
+      </Button>
       {phase === 'queued' && <span role="status">{t('vacancies.extract.queued')}</span>}
       {phase === 'extracting' && <span role="status">{t('vacancies.extract.extracting')}</span>}
       {error && <p role="alert">{error}</p>}

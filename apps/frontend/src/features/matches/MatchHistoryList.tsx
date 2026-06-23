@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { MatchResultDto, ResumeDto, VacancyDto } from '@applypilot/shared-types';
-import { ConfirmButton, CtaLink, EmptyState } from '../../components/ui';
+import { Button, ConfirmDialog, CtaLink, EmptyState, useToast } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
@@ -18,6 +19,22 @@ export function MatchHistoryList({
 }) {
   const { t } = useI18n();
   const { api } = useAuth();
+  const { notify } = useToast();
+  const [pendingArchive, setPendingArchive] = useState<MatchResultDto | null>(null);
+
+  async function confirmArchive() {
+    const match = pendingArchive;
+    setPendingArchive(null);
+    if (!match) return;
+    try {
+      await api.archiveMatch(match.id);
+      notify(t('toast.matchArchived'), 'ok');
+      await onChanged?.();
+    } catch {
+      notify(t('toast.failed'), 'danger');
+    }
+  }
+
   return (
     <section aria-labelledby="history-heading">
       <h3 id="history-heading">{t('matches.history.title')}</h3>
@@ -53,18 +70,12 @@ export function MatchHistoryList({
                   <td>{new Date(match.createdAt).toLocaleDateString()}</td>
                   <td>
                     <div className="row-actions">
-                      <button type="button" onClick={() => onSelect(match.id)}>
+                      <Button variant="secondary" size="sm" onClick={() => onSelect(match.id)}>
                         {t('common.view')}
-                      </button>
-                      <ConfirmButton
-                        confirm={t('confirm.archiveMatch')}
-                        onConfirm={async () => {
-                          await api.archiveMatch(match.id);
-                          await onChanged?.();
-                        }}
-                      >
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setPendingArchive(match)}>
                         {t('common.archive')}
-                      </ConfirmButton>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -73,6 +84,15 @@ export function MatchHistoryList({
           </tbody>
         </table>
       )}
+
+      <ConfirmDialog
+        open={pendingArchive !== null}
+        title={t('confirm.title')}
+        message={t('confirm.archiveMatch')}
+        confirmLabel={t('confirm.confirmArchive')}
+        onConfirm={confirmArchive}
+        onCancel={() => setPendingArchive(null)}
+      />
     </section>
   );
 }

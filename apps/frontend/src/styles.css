@@ -1,79 +1,7 @@
 /* ============================================================
-   Design tokens
+   Design tokens now live in ./styles/tokens.css (imported first
+   in main.tsx). This file consumes the tokens via var(--*).
    ============================================================ */
-:root {
-  --bg: #f4f6fb;
-  --surface: #ffffff;
-  --surface-2: #f7f9fc;
-  --text: #161a22;
-  --muted: #5b6472;
-  --border: #e3e7ee;
-  --primary: #3257d6;
-  --primary-hover: #2645b3;
-  --primary-contrast: #ffffff;
-  --primary-soft: #e9eefc;
-  --ok-bg: #e4f6ea;
-  --ok-fg: #1b6b35;
-  --ok-bd: #bfe6cb;
-  --info-bg: #e8f0fe;
-  --info-fg: #1a4fb4;
-  --info-bd: #c5d8fb;
-  --warn-bg: #fff3e0;
-  --warn-fg: #8a5a00;
-  --warn-bd: #f2dcae;
-  --danger-bg: #fdecec;
-  --danger-fg: #b00020;
-  --danger-bd: #f0b3b3;
-  --neutral-bg: #eef0f3;
-  --neutral-fg: #444b57;
-  --neutral-bd: #dde1e7;
-
-  --radius: 10px;
-  --radius-sm: 7px;
-  --shadow-sm: 0 1px 2px rgba(20, 25, 40, 0.06);
-  --shadow: 0 1px 3px rgba(20, 25, 40, 0.08), 0 4px 12px rgba(20, 25, 40, 0.05);
-  --focus: 0 0 0 3px rgba(50, 87, 214, 0.28);
-  --space: 1rem;
-
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif;
-  color-scheme: light;
-  font-family: var(--font);
-  line-height: 1.5;
-  color: var(--text);
-}
-
-:root[data-theme='dark'] {
-  --bg: #0f1320;
-  --surface: #171c2b;
-  --surface-2: #1e2435;
-  --text: #e9ecf3;
-  --muted: #9aa3b5;
-  --border: #2a3145;
-  --primary: #6f8dff;
-  --primary-hover: #859dff;
-  --primary-contrast: #0f1320;
-  --primary-soft: #21294a;
-  --ok-bg: #14321f;
-  --ok-fg: #7fdfa0;
-  --ok-bd: #235f38;
-  --info-bg: #16284b;
-  --info-fg: #9cbcff;
-  --info-bd: #2a447e;
-  --warn-bg: #3a2d12;
-  --warn-fg: #f0c277;
-  --warn-bd: #5c4a23;
-  --danger-bg: #3a1d20;
-  --danger-fg: #f3a0a8;
-  --danger-bd: #6a3036;
-  --neutral-bg: #232a3b;
-  --neutral-fg: #b9c0cf;
-  --neutral-bd: #333b50;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.3);
-  --focus: 0 0 0 3px rgba(111, 141, 255, 0.35);
-  color-scheme: dark;
-}
 
 * {
   box-sizing: border-box;
@@ -283,18 +211,6 @@ section h3 {
   font-size: 1.05rem;
 }
 
-.page-header {
-  margin-bottom: 1.5rem;
-}
-.page-header h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.5rem;
-}
-.page-header p {
-  margin: 0;
-  color: var(--muted);
-}
-
 .section-header {
   display: flex;
   align-items: center;
@@ -308,6 +224,13 @@ section h3 {
 
 /* ============================================================
    Forms
+   ------------------------------------------------------------
+   `.field` (the Field primitive wrapper) is the primary form-row
+   style. `form div` is kept alongside it only for the remaining
+   raw <div> rows (e.g. inline link editors); both share the same
+   column layout so migrated and not-yet-migrated rows stay
+   visually consistent. The base `input/select/textarea {}` rule
+   styles the Field primitive's `.input/.textarea/.select` too.
    ============================================================ */
 form div,
 .field {
@@ -363,6 +286,16 @@ form div p {
 
 /* ============================================================
    Buttons
+   ------------------------------------------------------------
+   The bare `button {}` rule is the default (primary) action look.
+   It intentionally remains because a few non-primitive controls
+   render raw <button>s (Chip remove "×", the import method-cards,
+   the sidebar nav-toggle/scrim, and `.ghost` controls), each of
+   which overrides it with its own class. The Button primitive
+   renders `.btn[.secondary|.ghost|.danger]` and layers its
+   variants (in primitives.css) on top of this base. A future
+   CSS-Modules pass can scope this to `.btn` once every raw button
+   is migrated.
    ============================================================ */
 button {
   font: inherit;
@@ -437,23 +370,108 @@ button.danger:hover:not(:disabled) {
 }
 
 /* ============================================================
-   Auth pages
+   Auth pages (split layout)
    ============================================================ */
-.auth-page {
+.auth-split {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  background: var(--bg);
+}
+
+/* Brand / value-proposition aside. Text uses --primary-contrast so it stays
+   readable on the primary gradient in both light and dark themes. */
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 3rem clamp(2rem, 5vw, 4.5rem);
+  color: var(--primary-contrast);
+  background:
+    radial-gradient(
+      820px 480px at 18% 0%,
+      color-mix(in srgb, var(--primary-contrast) 16%, transparent),
+      transparent
+    ),
+    linear-gradient(160deg, var(--primary), var(--primary-hover));
+}
+.auth-aside .brand-name {
+  color: var(--primary-contrast);
+}
+.auth-aside .brand-mark {
+  background: color-mix(in srgb, var(--primary-contrast) 22%, transparent);
+  color: var(--primary-contrast);
+}
+.auth-value {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.auth-aside .auth-tagline {
+  margin: 0;
+  color: var(--primary-contrast);
+  opacity: 0.85;
+  font-size: 1rem;
+}
+.auth-points {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.auth-points li {
+  position: relative;
+  padding-left: 1.7rem;
+  font-size: 0.95rem;
+  opacity: 0.95;
+}
+.auth-points li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--primary-contrast) 20%, transparent);
+}
+.auth-trust {
+  margin: 1.1rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary-contrast) 12%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.auth-main {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 2rem 1.5rem;
   background:
-    radial-gradient(1200px 600px at 50% -10%, var(--primary-soft), transparent), var(--bg);
+    radial-gradient(1000px 480px at 50% -10%, var(--primary-soft), transparent), var(--bg);
 }
+.auth-brand-compact {
+  display: none;
+  margin-bottom: 1rem;
+}
+
 .auth-card {
   width: 100%;
   max-width: 25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   padding: 1.9rem;
 }
@@ -461,6 +479,15 @@ button.danger:hover:not(:disabled) {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+.auth-form-error {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--danger-bd);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
 }
 .brand-mark {
   display: inline-flex;
@@ -508,8 +535,26 @@ button.danger:hover:not(:disabled) {
   border-top: 1px solid var(--border);
 }
 
+/* On narrow screens the aside collapses and the brand moves into the card. */
+@media (max-width: 860px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+  .auth-aside {
+    display: none;
+  }
+  .auth-brand-compact {
+    display: flex;
+  }
+}
+
 /* ============================================================
    Tables
+   ------------------------------------------------------------
+   Kept as a semantic default for the two remaining data tables
+   (match history, application tracker) which are intentionally
+   tables for accessibility (rows/columns) and collapse to blocks
+   on mobile in the Responsive section below.
    ============================================================ */
 table {
   width: 100%;
@@ -808,7 +853,7 @@ input[type='file'] {
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
-.workspace-header h2 {
+.workspace-header h1 {
   margin: 0 0 0.25rem;
   font-size: 1.6rem;
   letter-spacing: -0.01em;
@@ -863,6 +908,13 @@ input[type='file'] {
 .hero p {
   margin: 0;
   color: var(--muted);
+}
+.hero .hero-note {
+  margin: 0.7rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  border-left: 3px solid var(--info-bd);
+  padding-left: 0.6rem;
 }
 
 .stepper {
@@ -1101,6 +1153,17 @@ input[type='file'] {
 .section-title {
   margin: 0.5rem 0 0.75rem;
   font-size: 1.05rem;
+}
+
+.req-group {
+  margin-top: 0.85rem;
+}
+.req-group h5 {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
 }
 
 .score-line {

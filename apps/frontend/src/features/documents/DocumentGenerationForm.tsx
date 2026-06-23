@@ -6,6 +6,7 @@ import type {
   ResumeDto,
   VacancyDto,
 } from '@applypilot/shared-types';
+import { Button, Field, Select } from '../../components/ui';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { GENERATION_MODES } from './document-utils';
@@ -58,21 +59,19 @@ export function DocumentGenerationForm({
       <h3 id="generate-heading">{t('documents.generate.title')}</h3>
       {error && <p role="alert">{error}</p>}
 
-      <div>
-        <label htmlFor="doc-type">{t('documents.generate.type')}</label>
-        <select
+      <Field id="doc-type" label={t('documents.generate.type')}>
+        <Select
           id="doc-type"
           value={docType}
           onChange={(e) => setDocType(e.target.value as DocumentType)}
         >
           <option value="RESUME">{enumLabel(t, 'documentType', 'RESUME')}</option>
           <option value="COVER_LETTER">{enumLabel(t, 'documentType', 'COVER_LETTER')}</option>
-        </select>
-      </div>
+        </Select>
+      </Field>
 
-      <div>
-        <label htmlFor="gen-mode">{t('documents.generate.mode')}</label>
-        <select
+      <Field id="gen-mode" label={t('documents.generate.mode')}>
+        <Select
           id="gen-mode"
           value={generationMode}
           onChange={(e) => setGenerationMode(e.target.value as DocumentGenerationMode)}
@@ -82,45 +81,42 @@ export function DocumentGenerationForm({
               {enumLabel(t, 'generationMode', mode)}
             </option>
           ))}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
-      <div>
-        <label htmlFor="gen-resume">{t('documents.generate.resume')}</label>
+      <Field id="gen-resume" label={t('documents.generate.resume')}>
         {parsedResumes.length === 0 ? (
           <p>{t('documents.generate.needResume')}</p>
         ) : (
-          <select id="gen-resume" value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
+          <Select id="gen-resume" value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
             {parsedResumes.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.originalName}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-      </div>
+      </Field>
 
-      <div>
-        <label htmlFor="gen-vacancy">{t('documents.generate.vacancy')}</label>
+      <Field id="gen-vacancy" label={t('documents.generate.vacancy')}>
         {normalizedVacancies.length === 0 ? (
           <p>{t('documents.generate.needVacancy')}</p>
         ) : (
-          <select id="gen-vacancy" value={vacancyId} onChange={(e) => setVacancyId(e.target.value)}>
+          <Select id="gen-vacancy" value={vacancyId} onChange={(e) => setVacancyId(e.target.value)}>
             {normalizedVacancies.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.title ?? t('documents.generate.untitled')}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-      </div>
+      </Field>
 
-      <div>
-        <label htmlFor="gen-match">{t('documents.generate.match')}</label>
+      <Field id="gen-match" label={t('documents.generate.match')}>
         {eligibleMatches.length === 0 ? (
           <p>{t('documents.generate.needMatch')}</p>
         ) : (
-          <select
+          <Select
             id="gen-match"
             value={matchResultId}
             onChange={(e) => setMatchResultId(e.target.value)}
@@ -133,18 +129,18 @@ export function DocumentGenerationForm({
                 })}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-      </div>
+      </Field>
 
       <p>{t('documents.generate.claims', { count: selectedClaimCount })}</p>
-      <button
-        type="button"
+      <Button
         disabled={generating || !ready}
+        loading={generating}
         onClick={() => onGenerate({ docType, generationMode, resumeId, vacancyId, matchResultId })}
       >
         {generating ? t('documents.generate.generating') : t('documents.generate.submit')}
-      </button>
+      </Button>
     </section>
   );
 }

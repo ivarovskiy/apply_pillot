@@ -3,7 +3,7 @@ import type { VacancyDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../lib/api-client';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n/I18nProvider';
-import { Callout, ErrorBanner, LoadingBlock, WorkspaceHeader } from '../components/ui';
+import { Callout, ErrorState, LoadingState, WorkspaceHeader } from '../components/ui';
 import { VacancyImportForm } from '../features/vacancies/VacancyImportForm';
 import { VacancyList } from '../features/vacancies/VacancyList';
 
@@ -24,10 +24,10 @@ export function VacanciesPage({ pollIntervalMs }: { pollIntervalMs?: number }) {
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof ApiClientError ? error.message : 'Failed to load vacancies',
+        message: error instanceof ApiClientError ? error.message : t('error.loadFailed'),
       });
     }
-  }, [api]);
+  }, [api, t]);
 
   useEffect(() => {
     void load();
@@ -44,8 +44,10 @@ export function VacanciesPage({ pollIntervalMs }: { pollIntervalMs?: number }) {
         <p style={{ margin: 0 }}>{t('vacancies.phaseNote.body')}</p>
       </Callout>
       <VacancyImportForm onImported={load} />
-      {state.status === 'loading' && <LoadingBlock label={t('overview.loading')} />}
-      {state.status === 'error' && <ErrorBanner message={state.message} />}
+      {state.status === 'loading' && <LoadingState lines={3} label={t('overview.loading')} />}
+      {state.status === 'error' && (
+        <ErrorState message={state.message} onRetry={() => void load()} />
+      )}
       {state.status === 'ready' && (
         <VacancyList vacancies={state.vacancies} onChange={load} pollIntervalMs={pollIntervalMs} />
       )}

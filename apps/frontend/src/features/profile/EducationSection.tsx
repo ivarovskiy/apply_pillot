@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddEducationSchema, type EducationDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
-import { ConfirmButton } from '../../components/ui';
+import { Button, ConfirmAction, Field, Input } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors, trimmedOrUndefined } from './profile-utils';
 
@@ -64,16 +64,18 @@ export function EducationSection({
         <ul className="entry-list">
           {educations.map((edu) => (
             <li key={edu.id} className="entry-card">
-              <ConfirmButton
-                className="ghost danger entry-remove"
-                confirm={t('confirm.deleteEducation')}
+              <ConfirmAction
+                variant="ghost"
+                className="danger entry-remove"
+                message={t('confirm.deleteEducation')}
+                successToast={t('toast.removed')}
                 onConfirm={async () => {
                   await api.deleteProfileEducation(edu.id);
                   await onAdded();
                 }}
               >
                 {t('common.delete')}
-              </ConfirmButton>
+              </ConfirmAction>
               <h5>{edu.institution}</h5>
               {(edu.degree || edu.field) && (
                 <p>
@@ -88,44 +90,42 @@ export function EducationSection({
       )}
       <form onSubmit={onSubmit} noValidate className="inline-form">
         {formError && <p role="alert">{formError}</p>}
-        <div>
-          <label htmlFor="edu-institution">{t('profile.education.institution')}</label>
-          <input
+        <Field
+          id="edu-institution"
+          label={t('profile.education.institution')}
+          error={errors.institution}
+        >
+          <Input
             id="edu-institution"
             value={institution}
             onChange={(e) => setInstitution(e.target.value)}
           />
-          {errors.institution && <p>{errors.institution}</p>}
-        </div>
-        <div>
-          <label htmlFor="edu-degree">{t('profile.education.degree')}</label>
-          <input id="edu-degree" value={degree} onChange={(e) => setDegree(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="edu-field">{t('profile.education.field')}</label>
-          <input id="edu-field" value={field} onChange={(e) => setField(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="edu-start">{t('profile.education.start')}</label>
-          <input
+        </Field>
+        <Field id="edu-degree" label={t('profile.education.degree')}>
+          <Input id="edu-degree" value={degree} onChange={(e) => setDegree(e.target.value)} />
+        </Field>
+        <Field id="edu-field" label={t('profile.education.field')}>
+          <Input id="edu-field" value={field} onChange={(e) => setField(e.target.value)} />
+        </Field>
+        <Field id="edu-start" label={t('profile.education.start')}>
+          <Input
             id="edu-start"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
-        </div>
-        <div>
-          <label htmlFor="edu-end">{t('profile.education.end')}</label>
-          <input
+        </Field>
+        <Field id="edu-end" label={t('profile.education.end')}>
+          <Input
             id="edu-end"
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
-        </div>
-        <button type="submit" disabled={saving}>
+        </Field>
+        <Button type="submit" loading={saving}>
           {saving ? t('profile.adding') : t('profile.education.add')}
-        </button>
+        </Button>
       </form>
     </section>
   );

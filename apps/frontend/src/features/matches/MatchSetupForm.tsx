@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MatchResultDto, ResumeDto, VacancyDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Select } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
 type Phase = 'idle' | 'queued' | 'analyzing' | 'error';
@@ -104,27 +105,25 @@ export function MatchSetupForm({
       <h3 id="setup-heading">{t('matches.setup.title')}</h3>
       {error && <p role="alert">{error}</p>}
 
-      <div>
-        <label htmlFor="resume-select">{t('matches.setup.resume')}</label>
+      <Field id="resume-select" label={t('matches.setup.resume')}>
         {parsedResumes.length === 0 ? (
           <p>{t('matches.setup.needResume')}</p>
         ) : (
-          <select id="resume-select" value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
+          <Select id="resume-select" value={resumeId} onChange={(e) => setResumeId(e.target.value)}>
             {parsedResumes.map((resume) => (
               <option key={resume.id} value={resume.id}>
                 {resume.originalName}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-      </div>
+      </Field>
 
-      <div>
-        <label htmlFor="vacancy-select">{t('matches.setup.vacancy')}</label>
+      <Field id="vacancy-select" label={t('matches.setup.vacancy')}>
         {normalizedVacancies.length === 0 ? (
           <p>{t('matches.setup.needVacancy')}</p>
         ) : (
-          <select
+          <Select
             id="vacancy-select"
             value={vacancyId}
             onChange={(e) => setVacancyId(e.target.value)}
@@ -135,17 +134,17 @@ export function MatchSetupForm({
                 {vacancy.company ? ` — ${vacancy.company}` : ''}
               </option>
             ))}
-          </select>
+          </Select>
         )}
-      </div>
+      </Field>
 
-      <button
-        type="button"
+      <Button
         onClick={onAnalyze}
         disabled={busy || parsedResumes.length === 0 || normalizedVacancies.length === 0}
+        loading={busy}
       >
         {busy ? t('matches.setup.analyzing') : t('matches.setup.analyze')}
-      </button>
+      </Button>
       {phase === 'queued' && <span role="status">{t('matches.setup.queued')}</span>}
       {phase === 'analyzing' && <span role="status">{t('matches.setup.analyzing')}</span>}
     </section>

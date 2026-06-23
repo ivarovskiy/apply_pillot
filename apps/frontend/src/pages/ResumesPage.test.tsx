@@ -74,7 +74,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('ResumesPage', () => {
   it('redirects unauthenticated users away from /app/resumes', async () => {
     renderApp(makeFakeApi(), '/app/resumes', false);
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('marks the Resumes nav link active on /app/resumes', async () => {
@@ -84,23 +84,25 @@ describe('ResumesPage', () => {
     expect(link).toHaveAttribute('aria-current', 'page');
   });
 
-  it('archives a resume after confirmation and refreshes the active list', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('archives a resume after confirming in the dialog and refreshes the active list', async () => {
     const listResumes = vi.fn().mockResolvedValueOnce([makeResume()]).mockResolvedValue([]);
     const api = makeFakeApi({ listResumes });
     renderPage(api);
     fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
-    expect(confirmSpy).toHaveBeenCalled();
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Confirm archive' }));
     await waitFor(() => expect(api.archiveResume).toHaveBeenCalledWith('r1'));
     await waitFor(() => expect(screen.queryByText('cv.pdf')).not.toBeInTheDocument());
   });
 
-  it('does not archive a resume when confirmation is dismissed', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+  it('does not archive a resume when the confirm dialog is cancelled', async () => {
     const api = makeFakeApi({ listResumes: vi.fn().mockResolvedValue([makeResume()]) });
     renderPage(api);
     fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
     expect(api.archiveResume).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('loads and lists resumes', async () => {

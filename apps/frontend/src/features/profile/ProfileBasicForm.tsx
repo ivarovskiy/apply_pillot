@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { type ProfileDto, UpdateProfileSchema } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Input, Textarea } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors, trimmedOrUndefined } from './profile-utils';
 
@@ -72,58 +73,50 @@ export function ProfileBasicForm({
       <h3 id="basic-heading">{t('profile.basic.title')}</h3>
       {formError && <p role="alert">{formError}</p>}
       {success && <p role="status">{t('profile.basic.saved')}</p>}
-      <div>
-        <label htmlFor="headline">{t('profile.basic.headline')}</label>
-        <input id="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} />
-        {errors.headline && <p>{errors.headline}</p>}
-      </div>
-      <div>
-        <label htmlFor="location">{t('profile.basic.location')}</label>
-        <input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
-        {errors.location && <p>{errors.location}</p>}
-      </div>
-      <div>
-        <label htmlFor="summary">{t('profile.basic.summary')}</label>
-        <textarea id="summary" value={summary} onChange={(e) => setSummary(e.target.value)} />
-        {errors.summary && <p>{errors.summary}</p>}
-      </div>
+      <Field id="headline" label={t('profile.basic.headline')} error={errors.headline}>
+        <Input id="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} />
+      </Field>
+      <Field id="location" label={t('profile.basic.location')} error={errors.location}>
+        <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} />
+      </Field>
+      <Field id="summary" label={t('profile.basic.summary')} error={errors.summary}>
+        <Textarea id="summary" value={summary} onChange={(e) => setSummary(e.target.value)} />
+      </Field>
       <fieldset className="segmented">
         <legend>{t('profile.basic.links')}</legend>
         {links.length === 0 && <p className="muted-note">{t('profile.basic.noLinks')}</p>}
         {links.map((row, index) => (
           <div key={index} className="inline-form">
-            <input
+            <Input
               aria-label={t('profile.basic.linkLabelAria', { n: index + 1 })}
               placeholder={t('profile.basic.linkLabelPh')}
               value={row.key}
               onChange={(e) => updateLink(index, { key: e.target.value })}
             />
-            <input
+            <Input
               aria-label={t('profile.basic.linkUrlAria', { n: index + 1 })}
               placeholder="https://…"
               value={row.value}
               onChange={(e) => updateLink(index, { value: e.target.value })}
             />
-            <button
-              type="button"
-              className="ghost"
+            <Button
+              variant="ghost"
               onClick={() => setLinks((rows) => rows.filter((_, i) => i !== index))}
             >
               {t('profile.basic.remove')}
-            </button>
+            </Button>
           </div>
         ))}
-        <button
-          type="button"
-          className="ghost"
+        <Button
+          variant="ghost"
           onClick={() => setLinks((rows) => [...rows, { key: '', value: '' }])}
         >
           {t('profile.basic.addLink')}
-        </button>
+        </Button>
       </fieldset>
-      <button type="submit" disabled={saving}>
+      <Button type="submit" loading={saving}>
         {saving ? t('profile.basic.saving') : t('profile.basic.save')}
-      </button>
+      </Button>
     </form>
   );
 }

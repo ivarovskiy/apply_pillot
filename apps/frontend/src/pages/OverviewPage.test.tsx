@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type {
   ApplicationDto,
@@ -222,6 +222,25 @@ describe('OverviewPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('states the honest Phase-1 note (manual intake, no auto-apply)', async () => {
+    renderOverview(makeApi());
+    expect(await screen.findByText(/never auto-applies/i)).toBeInTheDocument();
+  });
+
+  it('shows an error with retry and refetches when loading fails', async () => {
+    const getProfile = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('boom'))
+      .mockResolvedValue(EMPTY_PROFILE);
+    renderOverview(makeApi({ getProfile }));
+
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    fireEvent.click(retry);
+
+    expect(await screen.findByTestId('card-profile')).toBeInTheDocument();
+    expect(getProfile).toHaveBeenCalledTimes(2);
+  });
+
   it('points the profile card CTA at /app/profile', async () => {
     renderOverview(makeApi());
     const card = within(await screen.findByTestId('card-profile'));
@@ -239,7 +258,7 @@ describe('OverviewPage', () => {
         </AuthProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('keeps the Overview nav link active on /app/overview', async () => {

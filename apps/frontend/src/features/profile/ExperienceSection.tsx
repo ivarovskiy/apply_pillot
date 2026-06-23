@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddExperienceSchema, type ExperienceDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
-import { ConfirmButton } from '../../components/ui';
+import { Button, ConfirmAction, Field, Input, Textarea } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors, toDateInput } from './profile-utils';
 
@@ -67,16 +67,18 @@ export function ExperienceSection({
         <ul className="entry-list">
           {experiences.map((exp) => (
             <li key={exp.id} className="entry-card">
-              <ConfirmButton
-                className="ghost danger entry-remove"
-                confirm={t('confirm.deleteExperience')}
+              <ConfirmAction
+                variant="ghost"
+                className="danger entry-remove"
+                message={t('confirm.deleteExperience')}
+                successToast={t('toast.removed')}
                 onConfirm={async () => {
                   await api.deleteProfileExperience(exp.id);
                   await onAdded();
                 }}
               >
                 {t('common.delete')}
-              </ConfirmButton>
+              </ConfirmAction>
               <h5>
                 {exp.title} — {exp.company}
               </h5>
@@ -90,42 +92,34 @@ export function ExperienceSection({
       )}
       <form onSubmit={onSubmit} noValidate className="inline-form">
         {formError && <p role="alert">{formError}</p>}
-        <div>
-          <label htmlFor="exp-company">{t('profile.experience.company')}</label>
-          <input id="exp-company" value={company} onChange={(e) => setCompany(e.target.value)} />
-          {errors.company && <p>{errors.company}</p>}
-        </div>
-        <div>
-          <label htmlFor="exp-title">{t('profile.experience.role')}</label>
-          <input id="exp-title" value={title} onChange={(e) => setTitle(e.target.value)} />
-          {errors.title && <p>{errors.title}</p>}
-        </div>
-        <div>
-          <label htmlFor="exp-start">{t('profile.experience.start')}</label>
-          <input
+        <Field id="exp-company" label={t('profile.experience.company')} error={errors.company}>
+          <Input id="exp-company" value={company} onChange={(e) => setCompany(e.target.value)} />
+        </Field>
+        <Field id="exp-title" label={t('profile.experience.role')} error={errors.title}>
+          <Input id="exp-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </Field>
+        <Field id="exp-start" label={t('profile.experience.start')} error={errors.startDate}>
+          <Input
             id="exp-start"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
-          {errors.startDate && <p>{errors.startDate}</p>}
-        </div>
-        <div>
-          <label htmlFor="exp-end">{t('profile.experience.end')}</label>
-          <input
+        </Field>
+        <Field id="exp-end" label={t('profile.experience.end')}>
+          <Input
             id="exp-end"
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
           />
-        </div>
-        <div>
-          <label htmlFor="exp-bullets">{t('profile.experience.highlights')}</label>
-          <textarea id="exp-bullets" value={bullets} onChange={(e) => setBullets(e.target.value)} />
-        </div>
-        <button type="submit" disabled={saving}>
+        </Field>
+        <Field id="exp-bullets" label={t('profile.experience.highlights')}>
+          <Textarea id="exp-bullets" value={bullets} onChange={(e) => setBullets(e.target.value)} />
+        </Field>
+        <Button type="submit" loading={saving}>
           {saving ? t('profile.adding') : t('profile.experience.add')}
-        </button>
+        </Button>
       </form>
     </section>
   );

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddSkillSchema, type SkillDto } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
-import { Chip } from '../../components/ui';
+import { Button, Chip, ConfirmDialog, Field, Input, useToast } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { pickFirstErrors, trimmedOrUndefined } from './profile-utils';
 
@@ -15,12 +15,7 @@ export function SkillsSection({
 }) {
   const { api } = useAuth();
   const { t } = useI18n();
-
-  async function remove(id: string) {
-    if (typeof window !== 'undefined' && !window.confirm(t('confirm.deleteSkill'))) return;
-    await api.deleteProfileSkill(id);
-    await onAdded();
-  }
+  const { notify } = useToast();
 
   const [name, setName] = useState('');
   const [level, setLevel] = useState('');
@@ -28,6 +23,20 @@ export function SkillsSection({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<SkillDto | null>(null);
+
+  async function confirmDelete() {
+    const skill = pendingDelete;
+    setPendingDelete(null);
+    if (!skill) return;
+    try {
+      await api.deleteProfileSkill(skill.id);
+      notify(t('toast.removed'), 'ok');
+      await onAdded();
+    } catch {
+      notify(t('toast.failed'), 'danger');
+    }
+  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -66,7 +75,7 @@ export function SkillsSection({
           {skills.map((skill) => (
             <Chip
               key={skill.id}
-              onRemove={() => void remove(skill.id)}
+              onRemove={() => setPendingDelete(skill)}
               removeLabel={`${t('common.delete')}: ${skill.name}`}
             >
               {skill.name}
@@ -77,27 +86,32 @@ export function SkillsSection({
       )}
       <form onSubmit={onSubmit} noValidate className="inline-form">
         {formError && <p role="alert">{formError}</p>}
-        <div>
-          <label htmlFor="skill-name">{t('profile.skills.name')}</label>
-          <input id="skill-name" value={name} onChange={(e) => setName(e.target.value)} />
-          {errors.name && <p>{errors.name}</p>}
-        </div>
-        <div>
-          <label htmlFor="skill-level">{t('profile.skills.level')}</label>
-          <input id="skill-level" value={level} onChange={(e) => setLevel(e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor="skill-category">{t('profile.skills.category')}</label>
-          <input
+        <Field id="skill-name" label={t('profile.skills.name')} error={errors.name}>
+          <Input id="skill-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field id="skill-level" label={t('profile.skills.level')}>
+          <Input id="skill-level" value={level} onChange={(e) => setLevel(e.target.value)} />
+        </Field>
+        <Field id="skill-category" label={t('profile.skills.category')}>
+          <Input
             id="skill-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
-        </div>
-        <button type="submit" disabled={saving}>
+        </Field>
+        <Button type="submit" loading={saving}>
           {saving ? t('profile.adding') : t('profile.skills.add')}
-        </button>
+        </Button>
       </form>
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={t('confirm.title')}
+        message={t('confirm.deleteSkill')}
+        confirmLabel={t('common.delete')}
+        onConfirm={confirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

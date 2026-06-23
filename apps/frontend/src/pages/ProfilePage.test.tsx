@@ -33,7 +33,7 @@ describe('ProfilePage', () => {
         </AuthProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('marks the Profile nav link active on /app/profile', async () => {
@@ -139,5 +139,19 @@ describe('ProfilePage', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add certification' }));
     await waitFor(() => expect(api.addProfileCertification).toHaveBeenCalled());
+  });
+
+  it('deletes a skill only after confirming in the dialog', async () => {
+    const profile: ProfileDto = {
+      ...emptyProfile,
+      skills: [{ id: 's1', name: 'TypeScript', level: null, category: null }],
+    };
+    const api = makeFakeApi({ getProfile: vi.fn().mockResolvedValue(profile) });
+    renderAuthed('/app/profile', api);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete: TypeScript' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(api.deleteProfileSkill).toHaveBeenCalledWith('s1'));
   });
 });

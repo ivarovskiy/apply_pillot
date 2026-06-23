@@ -22,10 +22,25 @@ const baseEn = {
   'nav.applications': 'Applications',
   'shell.tagline': 'Your job-application cockpit',
   'shell.menu': 'Menu',
+  'shell.nav': 'Main navigation',
+  'shell.skip': 'Skip to content',
+  'shell.notifications': 'Notifications',
+  'common.retry': 'Retry',
+  'common.cancel': 'Cancel',
+  'common.confirm': 'Confirm',
+  'common.close': 'Close',
+  'error.loadFailed': 'Something went wrong while loading. Please try again.',
 
   'auth.email': 'Email',
   'auth.password': 'Password',
   'auth.tagline': 'AI-assisted job applications, grounded in your real experience.',
+  'auth.value.title': 'Apply with confidence, grounded in your real experience.',
+  'auth.point.match':
+    'See how you match each vacancy — covered and missing requirements at a glance.',
+  'auth.point.documents': 'Generate tailored resumes and cover letters from your verified facts.',
+  'auth.point.track': 'Track every application through a clear, auditable status pipeline.',
+  'auth.trust':
+    'ApplyPilot strengthens your real experience — it never invents jobs, skills, or dates.',
   'auth.login.title': 'Log in',
   'auth.login.submit': 'Log in',
   'auth.login.submitting': 'Logging in…',
@@ -43,6 +58,8 @@ const baseEn = {
   'overview.welcome': 'Welcome to ApplyPilot',
   'overview.welcomeSub':
     'Build targeted resumes and cover letters for every vacancy, grounded in your real experience.',
+  'overview.phaseNote':
+    'You add vacancies manually and track applications yourself — ApplyPilot never auto-applies or sends anything on your behalf.',
   'overview.journey': 'Your progress',
   'overview.statusTitle': 'Status at a glance',
   'overview.signedInAs': 'Signed in as {email}',
@@ -110,6 +127,18 @@ const baseEn = {
   'confirm.archiveMatch': 'Archive this match result? It will be hidden from your matches.',
   'confirm.archiveDocument':
     'Archive this document? Versions and any submitted application history are preserved.',
+  'confirm.title': 'Please confirm',
+  'confirm.confirmArchive': 'Confirm archive',
+  'toast.failed': 'Something went wrong.',
+  'toast.removed': 'Removed.',
+  'toast.archived': 'Resume archived.',
+  'toast.vacancyArchived': 'Vacancy archived.',
+  'toast.matchArchived': 'Match archived.',
+  'toast.documentArchived': 'Document archived.',
+  'toast.applicationArchived': 'Application archived.',
+  'toast.statusUpdated': 'Status updated.',
+  'vacancies.req.mustHaveGroup': 'Must-have requirements',
+  'vacancies.req.optionalGroup': 'Nice-to-have requirements',
 
   'app.col.vacancy': 'Vacancy',
   'app.col.status': 'Status',
@@ -118,7 +147,7 @@ const baseEn = {
   'app.col.score': 'Score',
   'app.col.resume': 'Resume',
 
-  'applications.list.title': 'Applications',
+  'applications.list.title': 'Tracked applications',
   'applications.filter': 'Filter by status',
   'applications.create.title': 'Create application',
   'applications.create.submit': 'Create application',
@@ -438,10 +467,26 @@ const baseUk: Record<keyof typeof baseEn, string> = {
   'nav.applications': 'Заявки',
   'shell.tagline': 'Ваш центр керування заявками',
   'shell.menu': 'Меню',
+  'shell.nav': 'Головна навігація',
+  'shell.skip': 'Перейти до вмісту',
+  'shell.notifications': 'Сповіщення',
+  'common.retry': 'Повторити',
+  'common.cancel': 'Скасувати',
+  'common.confirm': 'Підтвердити',
+  'common.close': 'Закрити',
+  'error.loadFailed': 'Не вдалося завантажити. Спробуйте ще раз.',
 
   'auth.email': 'Електронна пошта',
   'auth.password': 'Пароль',
   'auth.tagline': 'Заявки на роботу з підтримкою ШІ на основі вашого реального досвіду.',
+  'auth.value.title': 'Подавайтеся впевнено — на основі вашого реального досвіду.',
+  'auth.point.match':
+    'Бачте, наскільки ви відповідаєте кожній вакансії: покриті та відсутні вимоги з першого погляду.',
+  'auth.point.documents':
+    'Створюйте цільові резюме та супровідні листи на основі ваших підтверджених фактів.',
+  'auth.point.track': 'Відстежуйте кожну заявку через прозорий, контрольований статусний процес.',
+  'auth.trust':
+    'ApplyPilot посилює ваш реальний досвід — він ніколи не вигадує посади, навички чи дати.',
   'auth.login.title': 'Увійти',
   'auth.login.submit': 'Увійти',
   'auth.login.submitting': 'Вхід…',
@@ -459,6 +504,8 @@ const baseUk: Record<keyof typeof baseEn, string> = {
   'overview.welcome': 'Вітаємо в ApplyPilot',
   'overview.welcomeSub':
     'Створюйте цільові резюме та супровідні листи для кожної вакансії на основі вашого реального досвіду.',
+  'overview.phaseNote':
+    'Ви додаєте вакансії вручну та самостійно відстежуєте заявки — ApplyPilot нічого не подає й не надсилає за вас автоматично.',
   'overview.journey': 'Ваш прогрес',
   'overview.statusTitle': 'Стан у цифрах',
   'overview.signedInAs': 'Ви увійшли як {email}',
@@ -526,6 +573,18 @@ const baseUk: Record<keyof typeof baseEn, string> = {
   'confirm.archiveMatch': 'Архівувати цей результат зіставлення? Його буде приховано зі списку.',
   'confirm.archiveDocument':
     'Архівувати цей документ? Версії та історію поданих заявок буде збережено.',
+  'confirm.title': 'Підтвердьте дію',
+  'confirm.confirmArchive': 'Підтвердити архівування',
+  'toast.failed': 'Щось пішло не так.',
+  'toast.removed': 'Видалено.',
+  'toast.archived': 'Резюме архівовано.',
+  'toast.vacancyArchived': 'Вакансію архівовано.',
+  'toast.matchArchived': 'Зіставлення архівовано.',
+  'toast.documentArchived': 'Документ архівовано.',
+  'toast.applicationArchived': 'Заявку архівовано.',
+  'toast.statusUpdated': 'Статус оновлено.',
+  'vacancies.req.mustHaveGroup': 'Обовʼязкові вимоги',
+  'vacancies.req.optionalGroup': 'Бажані вимоги',
 
   'app.col.vacancy': 'Вакансія',
   'app.col.status': 'Статус',
@@ -534,7 +593,7 @@ const baseUk: Record<keyof typeof baseEn, string> = {
   'app.col.score': 'Оцінка',
   'app.col.resume': 'Резюме',
 
-  'applications.list.title': 'Заявки',
+  'applications.list.title': 'Відстежувані заявки',
   'applications.filter': 'Фільтр за статусом',
   'applications.create.title': 'Створити заявку',
   'applications.create.submit': 'Створити заявку',

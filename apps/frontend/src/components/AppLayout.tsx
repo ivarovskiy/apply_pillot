@@ -27,6 +27,9 @@ export function AppLayout() {
 
   return (
     <div className={`cockpit${navOpen ? ' nav-open' : ''}`}>
+      <a className="skip-link" href="#main-content">
+        {t('shell.skip')}
+      </a>
       <aside className="sidebar">
         <div className="sidebar-brand">
           <span className="brand-mark" aria-hidden="true">
@@ -35,7 +38,7 @@ export function AppLayout() {
           <span className="brand-name">{t('common.appName')}</span>
         </div>
         <p className="sidebar-tag">{t('shell.tagline')}</p>
-        <nav aria-label="Main">
+        <nav aria-label={t('shell.nav')}>
           <ul>
             {links.map(([to, label, icon]) => (
               <li key={to}>
@@ -83,7 +86,7 @@ export function AppLayout() {
           </button>
           <span className="topbar-brand">{t('common.appName')}</span>
         </header>
-        <main className="workspace">
+        <main id="main-content" className="workspace" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

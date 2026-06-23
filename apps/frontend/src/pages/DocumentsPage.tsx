@@ -10,7 +10,7 @@ import type {
 import { ApiClientError } from '../lib/api-client';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n/I18nProvider';
-import { WorkspaceHeader } from '../components/ui';
+import { ErrorState, LoadingState, WorkspaceHeader } from '../components/ui';
 import {
   DocumentGenerationForm,
   type GenerationSelection,
@@ -54,10 +54,10 @@ export function DocumentsPage() {
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof ApiClientError ? error.message : 'Failed to load documents',
+        message: error instanceof ApiClientError ? error.message : t('error.loadFailed'),
       });
     }
-  }, [api]);
+  }, [api, t]);
 
   const refreshDocuments = useCallback(async () => {
     const documents = await api.listDocuments();
@@ -77,8 +77,9 @@ export function DocumentsPage() {
     void load();
   }, [load]);
 
-  if (state.status === 'loading') return <p role="status">Loading…</p>;
-  if (state.status === 'error') return <p role="alert">{state.message}</p>;
+  if (state.status === 'loading') return <LoadingState lines={4} label={t('overview.loading')} />;
+  if (state.status === 'error')
+    return <ErrorState message={state.message} onRetry={() => void load()} />;
 
   const { resumes, vacancies, matches, documents, userClaims } = state.data;
 

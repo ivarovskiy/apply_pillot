@@ -1,5 +1,5 @@
 import type { VacancyDto } from '@applypilot/shared-types';
-import { ConfirmButton } from '../../components/ui';
+import { ConfirmAction } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
@@ -47,15 +47,18 @@ export function VacancyCard({
             onChange={onChange}
             pollIntervalMs={pollIntervalMs}
           />
-          <ConfirmButton
-            confirm={t('confirm.archiveVacancy')}
+          <ConfirmAction
+            variant="ghost"
+            message={t('confirm.archiveVacancy')}
+            confirmLabel={t('confirm.confirmArchive')}
+            successToast={t('toast.vacancyArchived')}
             onConfirm={async () => {
               await api.archiveVacancy(vacancy.id);
               await onChange();
             }}
           >
             {t('common.archive')}
-          </ConfirmButton>
+          </ConfirmAction>
         </div>
         {vacancy.normalized && <VacancyRequirementsSummary normalized={vacancy.normalized} />}
       </article>

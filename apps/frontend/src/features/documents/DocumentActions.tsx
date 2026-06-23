@@ -3,6 +3,7 @@ import type { DocumentVersionDto, RenderFormat } from '@applypilot/shared-types'
 import { RENDER_FORMATS } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Select } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
 export function DocumentActions({
@@ -90,35 +91,49 @@ export function DocumentActions({
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={onApprove}
-        disabled={busy !== null || version.status === 'APPROVED'}
-      >
-        {version.status === 'APPROVED'
-          ? t('documents.version.approved')
-          : t('documents.version.approve')}
-      </button>
+      <Field id="render-format" label={t('documents.version.format')}>
+        <Select
+          id="render-format"
+          value={format}
+          onChange={(e) => setFormat(e.target.value as RenderFormat)}
+        >
+          {RENDER_FORMATS.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </Select>
+      </Field>
 
-      <label htmlFor="render-format">{t('documents.version.format')}</label>
-      <select
-        id="render-format"
-        value={format}
-        onChange={(e) => setFormat(e.target.value as RenderFormat)}
-      >
-        {RENDER_FORMATS.map((f) => (
-          <option key={f} value={f}>
-            {f}
-          </option>
-        ))}
-      </select>
-      <button type="button" onClick={onRender} disabled={busy !== null}>
-        {busy === 'render' ? t('documents.version.rendering') : t('documents.version.render')}
-      </button>
-
-      <button type="button" onClick={onDownload} disabled={busy !== null || !rendered}>
-        {busy === 'download' ? t('documents.version.downloading') : t('documents.version.download')}
-      </button>
+      <div className="card-actions">
+        <Button
+          onClick={onApprove}
+          loading={busy === 'approve'}
+          disabled={busy !== null || version.status === 'APPROVED'}
+        >
+          {version.status === 'APPROVED'
+            ? t('documents.version.approved')
+            : t('documents.version.approve')}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={onRender}
+          loading={busy === 'render'}
+          disabled={busy !== null}
+        >
+          {busy === 'render' ? t('documents.version.rendering') : t('documents.version.render')}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={onDownload}
+          loading={busy === 'download'}
+          disabled={busy !== null || !rendered}
+        >
+          {busy === 'download'
+            ? t('documents.version.downloading')
+            : t('documents.version.download')}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Input } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { formatBytes, putFileToPresigned, resolveContentType } from './resume-utils';
 
@@ -58,18 +59,17 @@ export function ResumeUploadForm({ onUploaded }: { onUploaded: () => void | Prom
       <form onSubmit={onSubmit} noValidate>
         {error && <p role="alert">{error}</p>}
         {success && <p role="status">{success}</p>}
-        <div>
-          <label htmlFor="resume-file">{t('resumes.upload.choose')}</label>
-          <input id="resume-file" type="file" accept=".pdf,.docx" onChange={onSelect} />
-        </div>
+        <Field id="resume-file" label={t('resumes.upload.choose')}>
+          <Input id="resume-file" type="file" accept=".pdf,.docx" onChange={onSelect} />
+        </Field>
         {file && (
           <p data-testid="selected-file">
             {file.name} · {formatBytes(file.size)}
           </p>
         )}
-        <button type="submit" disabled={uploading}>
+        <Button type="submit" loading={uploading}>
           {uploading ? t('resumes.upload.uploading') : t('resumes.upload.submit')}
-        </button>
+        </Button>
       </form>
     </section>
   );

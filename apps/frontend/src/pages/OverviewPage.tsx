@@ -12,8 +12,9 @@ import { useI18n } from '../lib/i18n/I18nProvider';
 import {
   Callout,
   CtaLink,
-  ErrorBanner,
-  LoadingBlock,
+  ErrorState,
+  LoadingState,
+  Panel,
   Pill,
   StatCard,
   type Step,
@@ -75,8 +76,10 @@ export function OverviewPage() {
         subtitle={user ? t('overview.signedInAs', { email: user.email }) : undefined}
       />
 
-      {state.status === 'loading' && <LoadingBlock label={t('overview.loading')} />}
-      {state.status === 'error' && <ErrorBanner message={state.message} />}
+      {state.status === 'loading' && <LoadingState lines={4} label={t('overview.loading')} />}
+      {state.status === 'error' && (
+        <ErrorState message={state.message} onRetry={() => void load()} />
+      )}
 
       {state.status === 'ready' &&
         (() => {
@@ -111,13 +114,13 @@ export function OverviewPage() {
                 <div>
                   <h2>{t('overview.welcome')}</h2>
                   <p>{t('overview.welcomeSub')}</p>
+                  <p className="hero-note">{t('overview.phaseNote')}</p>
                 </div>
               </div>
 
-              <div className="panel">
-                <h3>{t('overview.journey')}</h3>
+              <Panel title={t('overview.journey')}>
                 <Stepper steps={steps} />
-              </div>
+              </Panel>
 
               <Callout tone="info" title={t('overview.nextStep')}>
                 <p data-testid="next-step" style={{ margin: 0 }}>

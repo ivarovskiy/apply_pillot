@@ -7,6 +7,7 @@ import {
 } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Field, Select, Textarea } from '../../components/ui';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 
 interface ApprovedVersion {
@@ -85,12 +86,11 @@ export function ApplicationCreateForm({
       <form onSubmit={onSubmit} noValidate>
         {error && <p role="alert">{error}</p>}
 
-        <div>
-          <label htmlFor="app-vacancy">{t('applications.create.vacancy')}</label>
+        <Field id="app-vacancy" label={t('applications.create.vacancy')}>
           {vacancies.length === 0 ? (
             <p className="muted-note">{t('applications.create.importFirst')}</p>
           ) : (
-            <select
+            <Select
               id="app-vacancy"
               value={vacancyId}
               onChange={(e) => onVacancyChange(e.target.value)}
@@ -101,16 +101,15 @@ export function ApplicationCreateForm({
                   {v.company ? ` — ${v.company}` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="app-resume-version">{t('applications.create.resumeVersion')}</label>
+        <Field id="app-resume-version" label={t('applications.create.resumeVersion')}>
           {resumeVersions.length === 0 ? (
             <p className="muted-note">{t('applications.create.needResume')}</p>
           ) : (
-            <select
+            <Select
               id="app-resume-version"
               value={resumeVersionId}
               onChange={(e) => setResumeVersionId(e.target.value)}
@@ -120,16 +119,15 @@ export function ApplicationCreateForm({
                   {t('applications.create.resumeOption', { version: v.version })}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="app-cover-version">{t('applications.create.coverVersion')}</label>
+        <Field id="app-cover-version" label={t('applications.create.coverVersion')}>
           {coverVersions.length === 0 ? (
             <p className="muted-note">{t('applications.create.needCover')}</p>
           ) : (
-            <select
+            <Select
               id="app-cover-version"
               value={coverLetterVersionId}
               onChange={(e) => setCoverLetterVersionId(e.target.value)}
@@ -140,18 +138,17 @@ export function ApplicationCreateForm({
                   {t('applications.create.coverOption', { version: v.version })}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="app-notes">{t('applications.create.notes')}</label>
-          <textarea id="app-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </div>
+        <Field id="app-notes" label={t('applications.create.notes')}>
+          <Textarea id="app-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </Field>
 
-        <button type="submit" disabled={saving || !vacancyId || !resumeVersionId}>
+        <Button type="submit" disabled={saving || !vacancyId || !resumeVersionId} loading={saving}>
           {saving ? t('applications.create.creating') : t('applications.create.submit')}
-        </button>
+        </Button>
       </form>
     </section>
   );

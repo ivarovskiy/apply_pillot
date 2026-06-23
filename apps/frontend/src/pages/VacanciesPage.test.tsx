@@ -80,7 +80,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('VacanciesPage', () => {
   it('redirects unauthenticated users away from /app/vacancies', async () => {
     renderApp(makeFakeApi(), '/app/vacancies', false);
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('marks the Vacancies nav link active on /app/vacancies', async () => {
@@ -246,5 +246,30 @@ describe('VacanciesPage', () => {
     expect(summary.getByText('Experience: 1')).toBeInTheDocument();
     // already extracted → no extract button
     expect(screen.queryByRole('button', { name: 'Extract requirements' })).not.toBeInTheDocument();
+  });
+
+  it('groups must-have and optional requirement texts', async () => {
+    renderPage(
+      makeFakeApi({
+        listVacancies: vi
+          .fn()
+          .mockResolvedValue([makeVacancy({ normalized, requirementsCount: 3 })]),
+      }),
+    );
+    const mustHave = within(await screen.findByTestId('must-have-group'));
+    expect(mustHave.getByText('TypeScript')).toBeInTheDocument();
+    expect(mustHave.getByText('5 years')).toBeInTheDocument();
+    const optional = within(screen.getByTestId('optional-group'));
+    expect(optional.getByText('Go')).toBeInTheDocument();
+  });
+
+  it('archives a vacancy after confirming in the dialog', async () => {
+    const listVacancies = vi.fn().mockResolvedValueOnce([makeVacancy()]).mockResolvedValue([]);
+    const api = makeFakeApi({ listVacancies });
+    renderPage(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Confirm archive' }));
+    await waitFor(() => expect(api.archiveVacancy).toHaveBeenCalledWith('v1'));
   });
 });

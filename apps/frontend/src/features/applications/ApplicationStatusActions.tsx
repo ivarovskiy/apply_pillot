@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ApplicationDto, ApplicationStatus } from '@applypilot/shared-types';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth';
+import { Button, Input, Select, useToast } from '../../components/ui';
 import { enumLabel } from '../../lib/i18n/display';
 import { useI18n } from '../../lib/i18n/I18nProvider';
 import { allowedNextStatuses, statusErrorMessage } from './application-utils';
@@ -15,6 +16,7 @@ export function ApplicationStatusActions({
 }) {
   const { api } = useAuth();
   const { t } = useI18n();
+  const { notify } = useToast();
   const allowed = allowedNextStatuses(application.currentStatus);
   const [status, setStatus] = useState<ApplicationStatus | ''>(allowed[0] ?? '');
   const [note, setNote] = useState('');
@@ -39,6 +41,7 @@ export function ApplicationStatusActions({
         ...(note.trim() ? { note: note.trim() } : {}),
       });
       setNote('');
+      notify(t('toast.statusUpdated'), 'ok');
       await onChanged();
     } catch (err) {
       if (err instanceof ApiClientError) setError(statusErrorMessage(t, err.code, err.message));
@@ -58,7 +61,7 @@ export function ApplicationStatusActions({
       ) : (
         <div className="inline-form">
           <label htmlFor="next-status">{t('applications.status.next')}</label>
-          <select
+          <Select
             id="next-status"
             value={status}
             onChange={(e) => setStatus(e.target.value as ApplicationStatus)}
@@ -68,12 +71,12 @@ export function ApplicationStatusActions({
                 {enumLabel(t, 'applicationStatus', s)}
               </option>
             ))}
-          </select>
+          </Select>
           <label htmlFor="status-note">{t('applications.status.note')}</label>
-          <input id="status-note" value={note} onChange={(e) => setNote(e.target.value)} />
-          <button type="button" onClick={onUpdate} disabled={saving}>
+          <Input id="status-note" value={note} onChange={(e) => setNote(e.target.value)} />
+          <Button onClick={onUpdate} loading={saving}>
             {saving ? t('common.saving') : t('applications.status.update')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

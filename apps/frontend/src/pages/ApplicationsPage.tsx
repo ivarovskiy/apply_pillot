@@ -9,7 +9,7 @@ import type {
 import { ApiClientError } from '../lib/api-client';
 import { useAuth } from '../lib/auth';
 import { useI18n } from '../lib/i18n/I18nProvider';
-import { WorkspaceHeader } from '../components/ui';
+import { ErrorState, LoadingState, WorkspaceHeader } from '../components/ui';
 import { ApplicationCreateForm } from '../features/applications/ApplicationCreateForm';
 import { ApplicationDetailPanel } from '../features/applications/ApplicationDetailPanel';
 import { ApplicationList } from '../features/applications/ApplicationList';
@@ -44,10 +44,10 @@ export function ApplicationsPage() {
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof ApiClientError ? error.message : 'Failed to load applications',
+        message: error instanceof ApiClientError ? error.message : t('error.loadFailed'),
       });
     }
-  }, [api]);
+  }, [api, t]);
 
   const refreshApplications = useCallback(async () => {
     const applications = await api.listApplications();
@@ -65,20 +65,19 @@ export function ApplicationsPage() {
         setEvents(e);
       } catch (error) {
         setDetail(null);
-        setDetailError(
-          error instanceof ApiClientError ? error.message : 'Failed to load application',
-        );
+        setDetailError(error instanceof ApiClientError ? error.message : t('error.loadFailed'));
       }
     },
-    [api],
+    [api, t],
   );
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  if (state.status === 'loading') return <p role="status">Loading…</p>;
-  if (state.status === 'error') return <p role="alert">{state.message}</p>;
+  if (state.status === 'loading') return <LoadingState lines={4} label={t('overview.loading')} />;
+  if (state.status === 'error')
+    return <ErrorState message={state.message} onRetry={() => void load()} />;
 
   const { vacancies, documents, applications } = state.data;
 

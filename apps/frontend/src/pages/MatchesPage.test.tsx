@@ -173,7 +173,7 @@ afterEach(() => vi.restoreAllMocks());
 describe('MatchesPage', () => {
   it('redirects unauthenticated users away from /app/matches', async () => {
     renderApp(makeFakeApi(), '/app/matches', false);
-    expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(await screen.findByTestId('login-form')).toBeInTheDocument();
   });
 
   it('marks the Matches nav link active on /app/matches', async () => {
@@ -288,14 +288,14 @@ describe('MatchesPage', () => {
     expect(within(table).getByRole('button', { name: 'View' })).toBeInTheDocument();
   });
 
-  it('archives a match after confirmation and drops it from previous matches', async () => {
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('archives a match after confirming in the dialog and drops it from previous matches', async () => {
     const listMatches = vi.fn().mockResolvedValueOnce([makeMatch()]).mockResolvedValue([]);
     const api = readyApi({ listMatches });
     renderPage(api);
     const table = await screen.findByRole('table');
     fireEvent.click(within(table).getByRole('button', { name: 'Archive' }));
-    expect(confirmSpy).toHaveBeenCalled();
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Confirm archive' }));
     await waitFor(() => expect(api.archiveMatch).toHaveBeenCalledWith('m1'));
     await waitFor(() => expect(screen.queryByRole('table')).not.toBeInTheDocument());
   });
